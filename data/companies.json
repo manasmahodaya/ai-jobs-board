@@ -45,11 +45,6 @@
     "slug": "coreweave"
   },
   {
-    "name": "Cursor",
-    "source": "ashby",
-    "slug": "cursor"
-  },
-  {
     "name": "Databricks",
     "source": "greenhouse",
     "slug": "databricks"

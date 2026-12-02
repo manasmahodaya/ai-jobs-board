@@ -39,15 +39,18 @@ export function mergeJobs(previous, results) {
 
   const out = new Map();
   const fetchedUnits = new Set();
+  const attemptedUnits = new Set(results.map((r) => r.unit));
   for (const r of results) {
     if (!r.ok) continue;
     fetchedUnits.add(r.unit);
     for (const j of r.jobs) if (j.apply_url && j.title) out.set(j.id, j);
   }
-  // Keep previous jobs for units that failed or weren't fetched this run,
-  // and keep accumulating sources' history.
+  // Keep previous jobs only for sources that failed this run (so one bad request
+  // doesn't empty a company) and for accumulating sources' history. Sources that
+  // were removed from the config are dropped.
   for (const [unit, jobs] of prevByUnit) {
-    if (fetchedUnits.has(unit) && !ACCUMULATING.has(unit)) continue;
+    const failed = attemptedUnits.has(unit) && !fetchedUnits.has(unit);
+    if (!failed && !ACCUMULATING.has(unit)) continue;
     for (const j of jobs) if (!out.has(j.id)) out.set(j.id, j);
   }
 
