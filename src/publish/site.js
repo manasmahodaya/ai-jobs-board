@@ -268,6 +268,11 @@ ${pages.map((u) => `<url><loc>${esc(config.siteUrl)}/${esc(u)}</loc></url>`).joi
 `);
   write("", "robots.txt", `User-agent: *\nAllow: /\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
 
+  // Copy static assets (e.g. static/listing-cover.png → public/listing-cover.png).
+  if (fs.existsSync("static")) {
+    for (const f of fs.readdirSync("static")) fs.copyFileSync(path.join("static", f), path.join(config.siteDir, f));
+  }
+
   return { pages: pages.length, jobs: jobs.length, companies: companies.length };
 }
 
