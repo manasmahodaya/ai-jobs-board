@@ -1,0 +1,21 @@
+{
+  "name": "ai-jobs-board",
+  "version": "1.0.0",
+  "description": "Free AI jobs board: aggregates careers pages, earns from featured listings",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/run.js",
+    "serve": "npx --yes serve public",
+    "publish": "node src/run.js --publish-only",
+    "feature": "node src/feature.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "zod": "^4.6.7"
+  }
+}
