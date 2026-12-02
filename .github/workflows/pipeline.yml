@@ -43,7 +43,7 @@ jobs:
           restore-keys: jobs-
       - run: node src/run.js
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://manasmahodaya.github.io/ai-jobs-board' }}
           SITE_NAME: ${{ vars.SITE_NAME }}
           SITE_TAGLINE: ${{ vars.SITE_TAGLINE }}
           FEATURED_PRICE: ${{ vars.FEATURED_PRICE }}
