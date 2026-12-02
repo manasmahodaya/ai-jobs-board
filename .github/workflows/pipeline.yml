@@ -1,0 +1,65 @@
+# Fetches jobs every 6 hours and deploys the site to GitHub Pages (free).
+# One-time setup: Settings → Pages → Source: "GitHub Actions".
+# Settings → Secrets and variables → Actions → Variables: SITE_URL, CONTACT_EMAIL,
+# POST_JOB_FORM_URL, PAYMENT_URL, NEWSLETTER_URL (and optionally SITE_NAME, FEATURED_PRICE).
+name: pipeline
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["data/featured.json", "data/companies.json", "src/**"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Carry the job database between runs without committing it.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/jobs.json
+            data/state.json
+          key: jobs-${{ github.run_id }}
+          restore-keys: jobs-
+      - run: node src/run.js
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_NAME: ${{ vars.SITE_NAME }}
+          SITE_TAGLINE: ${{ vars.SITE_TAGLINE }}
+          FEATURED_PRICE: ${{ vars.FEATURED_PRICE }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          POST_JOB_FORM_URL: ${{ vars.POST_JOB_FORM_URL }}
+          PAYMENT_URL: ${{ vars.PAYMENT_URL }}
+          NEWSLETTER_URL: ${{ vars.NEWSLETTER_URL }}
+          ANALYTICS_SNIPPET: ${{ vars.ANALYTICS_SNIPPET }}
+          SOURCES: ${{ vars.SOURCES }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4

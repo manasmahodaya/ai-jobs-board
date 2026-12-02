@@ -3,3 +3,4 @@ node_modules/
 public/
 data/jobs.json
 data/state.json
+*.zip

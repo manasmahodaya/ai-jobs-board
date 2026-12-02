@@ -1,0 +1,84 @@
+// Storage. Careers-board sources are snapshots: each run replaces a company's jobs with
+// what is listed right now, so closed roles disappear automatically. If one company's
+// fetch fails, its previous jobs are kept. Community posts (HN, X) accumulate and expire.
+import fs from "node:fs";
+import path from "node:path";
+import { config } from "./config.js";
+import { makeJob } from "./normalize.js";
+
+export const readJson = (file, fallback) =>
+  fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback;
+
+export const writeJson = (file, data, pretty = true) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, (pretty ? JSON.stringify(data, null, 1) : JSON.stringify(data)) + "\n");
+};
+
+export const loadJobs = () => readJson(config.jobsFile, []);
+export const loadState = () => readJson(config.stateFile, {});
+export const saveState = (s) => writeJson(config.stateFile, s);
+
+const ACCUMULATING = new Set(["hn", "x"]);
+
+// "gh:anthropic:123" -> "gh:anthropic"; "rok:1" -> "rok"; "hn:1" -> "hn"
+export const unitOf = (id) => {
+  const [a, b] = id.split(":");
+  return a === "gh" || a === "ab" || a === "lv" ? `${a}:${b}` : a;
+};
+
+/**
+ * @param results Array<{ unit: string, ok: boolean, jobs: Job[] }>
+ */
+export function mergeJobs(previous, results) {
+  const prevByUnit = new Map();
+  for (const j of previous) {
+    const u = unitOf(j.id);
+    if (!prevByUnit.has(u)) prevByUnit.set(u, []);
+    prevByUnit.get(u).push(j);
+  }
+
+  const out = new Map();
+  const fetchedUnits = new Set();
+  for (const r of results) {
+    if (!r.ok) continue;
+    fetchedUnits.add(r.unit);
+    for (const j of r.jobs) if (j.apply_url && j.title) out.set(j.id, j);
+  }
+  // Keep previous jobs for units that failed or weren't fetched this run,
+  // and keep accumulating sources' history.
+  for (const [unit, jobs] of prevByUnit) {
+    if (fetchedUnits.has(unit) && !ACCUMULATING.has(unit)) continue;
+    for (const j of jobs) if (!out.has(j.id)) out.set(j.id, j);
+  }
+
+  const cutoff = Date.now() - config.communityMaxAgeDays * 86_400_000;
+  const prevIds = new Set(previous.map((j) => j.id));
+  const all = [...out.values()].filter(
+    (j) => !ACCUMULATING.has(unitOf(j.id)) || new Date(j.posted_at).getTime() >= cutoff,
+  );
+  const added = all.filter((j) => !prevIds.has(j.id));
+
+  writeJson(config.jobsFile, sortJobs(all), false);
+  return { all: sortJobs(all), added };
+}
+
+// Paid featured listings live in data/featured.json (edited by you or `npm run feature`).
+// An entry either boosts an existing job ({ id, expires_at }) or is a full job.
+export function applyFeatured(jobs) {
+  const now = Date.now();
+  const featured = readJson(config.featuredFile, []).filter(
+    (f) => !f.expires_at || new Date(f.expires_at).getTime() > now,
+  );
+  const byId = new Map(jobs.map((j) => [j.id, j]));
+  for (const f of featured) {
+    const base = byId.get(f.id);
+    byId.set(
+      f.id,
+      makeJob({ ...(base || {}), ...f, source: base?.source || "direct", featured: true }),
+    );
+  }
+  return sortJobs([...byId.values()]);
+}
+
+export const sortJobs = (jobs) =>
+  jobs.sort((a, b) => (b.featured - a.featured) || (new Date(b.posted_at) - new Date(a.posted_at)));

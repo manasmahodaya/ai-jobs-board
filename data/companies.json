@@ -1,0 +1,252 @@
+[
+  {
+    "name": "Anthropic",
+    "source": "greenhouse",
+    "slug": "anthropic"
+  },
+  {
+    "name": "Anyscale",
+    "source": "ashby",
+    "slug": "anyscale"
+  },
+  {
+    "name": "AssemblyAI",
+    "source": "greenhouse",
+    "slug": "assemblyai"
+  },
+  {
+    "name": "Baseten",
+    "source": "ashby",
+    "slug": "baseten"
+  },
+  {
+    "name": "Cerebras",
+    "source": "ashby",
+    "slug": "cerebras"
+  },
+  {
+    "name": "Character.AI",
+    "source": "ashby",
+    "slug": "character"
+  },
+  {
+    "name": "Cognition",
+    "source": "ashby",
+    "slug": "cognition"
+  },
+  {
+    "name": "Cohere",
+    "source": "ashby",
+    "slug": "cohere"
+  },
+  {
+    "name": "CoreWeave",
+    "source": "greenhouse",
+    "slug": "coreweave"
+  },
+  {
+    "name": "Cursor",
+    "source": "ashby",
+    "slug": "cursor"
+  },
+  {
+    "name": "Databricks",
+    "source": "greenhouse",
+    "slug": "databricks"
+  },
+  {
+    "name": "Decagon",
+    "source": "ashby",
+    "slug": "decagon"
+  },
+  {
+    "name": "Deepgram",
+    "source": "ashby",
+    "slug": "deepgram"
+  },
+  {
+    "name": "Descript",
+    "source": "greenhouse",
+    "slug": "descript"
+  },
+  {
+    "name": "ElevenLabs",
+    "source": "ashby",
+    "slug": "elevenlabs"
+  },
+  {
+    "name": "Figma",
+    "source": "greenhouse",
+    "slug": "figma"
+  },
+  {
+    "name": "Fireworks AI",
+    "source": "ashby",
+    "slug": "fireworks"
+  },
+  {
+    "name": "Gamma",
+    "source": "ashby",
+    "slug": "gamma"
+  },
+  {
+    "name": "Harvey",
+    "source": "ashby",
+    "slug": "harvey"
+  },
+  {
+    "name": "Hume AI",
+    "source": "greenhouse",
+    "slug": "humeai"
+  },
+  {
+    "name": "Ideogram",
+    "source": "ashby",
+    "slug": "ideogram"
+  },
+  {
+    "name": "Krea",
+    "source": "ashby",
+    "slug": "krea"
+  },
+  {
+    "name": "Labelbox",
+    "source": "greenhouse",
+    "slug": "labelbox"
+  },
+  {
+    "name": "Lambda",
+    "source": "ashby",
+    "slug": "lambda"
+  },
+  {
+    "name": "LangChain",
+    "source": "ashby",
+    "slug": "langchain"
+  },
+  {
+    "name": "LlamaIndex",
+    "source": "ashby",
+    "slug": "llamaindex"
+  },
+  {
+    "name": "Lovable",
+    "source": "ashby",
+    "slug": "lovable"
+  },
+  {
+    "name": "Magic",
+    "source": "ashby",
+    "slug": "magic"
+  },
+  {
+    "name": "Mercor",
+    "source": "ashby",
+    "slug": "mercor"
+  },
+  {
+    "name": "Midjourney",
+    "source": "ashby",
+    "slug": "midjourney"
+  },
+  {
+    "name": "Modal",
+    "source": "ashby",
+    "slug": "modal"
+  },
+  {
+    "name": "Notion",
+    "source": "ashby",
+    "slug": "notion"
+  },
+  {
+    "name": "OpenAI",
+    "source": "ashby",
+    "slug": "openai"
+  },
+  {
+    "name": "Perplexity",
+    "source": "ashby",
+    "slug": "perplexity"
+  },
+  {
+    "name": "Pika",
+    "source": "ashby",
+    "slug": "pika"
+  },
+  {
+    "name": "Pinecone",
+    "source": "ashby",
+    "slug": "pinecone"
+  },
+  {
+    "name": "Poolside",
+    "source": "ashby",
+    "slug": "poolside"
+  },
+  {
+    "name": "Replit",
+    "source": "ashby",
+    "slug": "replit"
+  },
+  {
+    "name": "Runway",
+    "source": "ashby",
+    "slug": "runway"
+  },
+  {
+    "name": "Scale AI",
+    "source": "greenhouse",
+    "slug": "scaleai"
+  },
+  {
+    "name": "Sierra",
+    "source": "ashby",
+    "slug": "sierra"
+  },
+  {
+    "name": "Snorkel AI",
+    "source": "greenhouse",
+    "slug": "snorkelai"
+  },
+  {
+    "name": "Stability AI",
+    "source": "greenhouse",
+    "slug": "stabilityai"
+  },
+  {
+    "name": "Suno",
+    "source": "ashby",
+    "slug": "suno"
+  },
+  {
+    "name": "Synthesia",
+    "source": "ashby",
+    "slug": "synthesia"
+  },
+  {
+    "name": "Tavus",
+    "source": "ashby",
+    "slug": "tavus"
+  },
+  {
+    "name": "Together AI",
+    "source": "greenhouse",
+    "slug": "togetherai"
+  },
+  {
+    "name": "Vercel",
+    "source": "greenhouse",
+    "slug": "vercel"
+  },
+  {
+    "name": "Weaviate",
+    "source": "ashby",
+    "slug": "weaviate"
+  },
+  {
+    "name": "Writer",
+    "source": "ashby",
+    "slug": "writer"
+  }
+]
