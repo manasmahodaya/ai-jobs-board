@@ -48,7 +48,7 @@ jobs:
           SITE_TAGLINE: ${{ vars.SITE_TAGLINE }}
           FEATURED_PRICE: ${{ vars.FEATURED_PRICE }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'mahodaya.manas@gmail.com' }}
-          POST_JOB_FORM_URL: ${{ vars.POST_JOB_FORM_URL }}
+          POST_JOB_FORM_URL: ${{ vars.POST_JOB_FORM_URL || 'https://tally.so/r/1W7NpW' }}
           PAYMENT_URL: ${{ vars.PAYMENT_URL || 'https://manasmahodaya.gumroad.com/l/qvvoq' }}
           NEWSLETTER_URL: ${{ vars.NEWSLETTER_URL }}
           ANALYTICS_SNIPPET: ${{ vars.ANALYTICS_SNIPPET }}
