@@ -134,7 +134,7 @@ function toJob(post, r) {
     remote: r.remote,
     employment_type: r.employment_type,
     salary: r.salary,
-    apply_url: r.apply_url || post.url,
+    apply_url: /^https?:\/\//i.test(r.apply_url || "") ? r.apply_url : post.url,
     tags: r.tags.slice(0, 5).map((t) => t.toLowerCase()),
     text: post.text,
     post_url: post.url,

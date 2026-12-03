@@ -54,12 +54,13 @@ async function fetchX() {
   const { extractJobs } = await import("./extract.js");
   const state = loadState();
   const posts = await fetchFromX({ sinceId: state.sinceId });
+  const useAi = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  const extracted = await extractJobs(posts, { useAi });
+  // Persist sinceId only after extraction succeeds so transient AI failures don't drop posts.
   if (posts.length) {
     const maxId = posts.map((p) => BigInt(p.id)).reduce((a, b) => (b > a ? b : a));
     saveState({ ...state, sinceId: maxId.toString() });
   }
-  const useAi = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  const extracted = await extractJobs(posts, { useAi });
   return extracted
     .filter((j) => j.is_hiring_post && j.confidence >= config.minConfidence)
     .map((j) => makeJob({

@@ -27,6 +27,7 @@ export async function fetchFromX({ sinceId } = {}) {
 
     const res = await fetch(`${SEARCH_URL}?${params}`, {
       headers: { Authorization: `Bearer ${config.xBearerToken}` },
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (res.status === 429) {

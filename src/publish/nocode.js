@@ -32,6 +32,7 @@ export async function pushToAirtable(jobs) {
       headers: { Authorization: `Bearer ${config.airtableToken}`, "Content-Type": "application/json" },
       // performUpsert on Job ID means re-runs never create duplicates.
       body: JSON.stringify({ records, typecast: true, performUpsert: { fieldsToMergeOn: ["Job ID"] } }),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
       console.error(`[airtable] ${res.status}: ${await res.text()}`);
@@ -47,13 +48,18 @@ export async function pushToWebhook(jobs) {
   if (!config.webhookUrl || jobs.length === 0) return 0;
   let sent = 0;
   for (const job of jobs) {
-    const res = await fetch(config.webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(job),
-    });
-    if (res.ok) sent++;
-    else console.error(`[webhook] ${res.status} for ${job.id}`);
+    try {
+      const res = await fetch(config.webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(job),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) sent++;
+      else console.error(`[webhook] ${res.status} for ${job.id}`);
+    } catch (err) {
+      console.error(`[webhook] failed for ${job.id}: ${err.message}`);
+    }
   }
   return sent;
 }

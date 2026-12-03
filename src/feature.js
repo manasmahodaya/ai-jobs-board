@@ -16,10 +16,20 @@ import { slugify } from "./normalize.js";
 const argv = process.argv.slice(2);
 const opt = {};
 for (let i = 0; i < argv.length; i++) {
-  if (argv[i].startsWith("--")) opt[argv[i].slice(2)] = argv[i + 1]?.startsWith("--") || argv[i + 1] === undefined ? true : argv[++i];
+  if (!argv[i].startsWith("--")) continue;
+  const eq = argv[i].indexOf("=");
+  if (eq !== -1) {
+    opt[argv[i].slice(2, eq)] = argv[i].slice(eq + 1);
+  } else {
+    opt[argv[i].slice(2)] = argv[i + 1]?.startsWith("--") || argv[i + 1] === undefined ? true : argv[++i];
+  }
 }
 
-const days = Number(opt.days || config.featuredDays);
+const days = opt.days === undefined ? config.featuredDays : Number(opt.days);
+if (!Number.isFinite(days) || days <= 0) {
+  console.error("--days must be a positive number");
+  process.exit(1);
+}
 const expires_at = new Date(Date.now() + days * 86_400_000).toISOString();
 const featured = readJson(config.featuredFile, []);
 

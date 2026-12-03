@@ -1,6 +1,6 @@
 # AI Jobs Board
 
-A job board listing every open role at 50+ top AI companies (OpenAI, Anthropic, Cursor, Perplexity, ElevenLabs, Databricks and more), plus AI jobs from Hacker News' monthly "Who is hiring?" thread and Remote OK. It refreshes every 6 hours and makes money from **paid featured listings**.
+A job board listing every open role at ~50 top AI companies (OpenAI, Anthropic, Perplexity, ElevenLabs, Databricks and more), plus AI jobs from Hacker News' monthly "Who is hiring?" thread and Remote OK. It refreshes every 6 hours and makes money from **paid featured listings**.
 
 **Running cost: $0.** Every data source is a free public API, GitHub runs the updates and hosts the site for free, and the payment tools only take a cut when you make a sale.
 
@@ -69,7 +69,7 @@ When someone pays:
 
 ```bash
 # A job that's already on the board (copy its id from public/jobs.json):
-npm run feature -- --id "ab:cursor:1d2b496f-..."
+npm run feature -- --id "ab:openai:1d2b496f-..."
 
 # A new job sent by an employer:
 npm run feature -- --company "Acme AI" --title "Senior ML Engineer" --url "https://acme.ai/careers/ml" --location "Berlin" --remote hybrid --salary "€90k–€120k"

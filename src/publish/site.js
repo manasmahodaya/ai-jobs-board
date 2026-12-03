@@ -44,9 +44,9 @@ function row(j, p) {
 }
 
 const CSS = `
-:root{--bg:#fafaf8;--card:#fff;--ink:#14161b;--muted:#646a78;--line:#e6e6e1;--accent:#4f46e5;--accent-ink:#fff;--soft:#f0f0ff;--gold:#fff8e6;--gold-line:#f1d48a;--pill:#f1f2f5}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--card:#161920;--ink:#e9eaee;--muted:#959cab;--line:#262a33;--accent:#8b85ff;--accent-ink:#0e1014;--soft:#1c1d33;--gold:#241f12;--gold-line:#5c4a1c;--pill:#20242d}}
-:root[data-theme=dark]{--bg:#0e1014;--card:#161920;--ink:#e9eaee;--muted:#959cab;--line:#262a33;--accent:#8b85ff;--accent-ink:#0e1014;--soft:#1c1d33;--gold:#241f12;--gold-line:#5c4a1c;--pill:#20242d}
+:root{--bg:#fafaf8;--card:#fff;--ink:#14161b;--muted:#646a78;--line:#e6e6e1;--accent:#4f46e5;--accent-ink:#fff;--soft:#f0f0ff;--gold:#fff8e6;--gold-line:#f1d48a;--gold-ink:#3b2f0b;--pill:#f1f2f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--card:#161920;--ink:#e9eaee;--muted:#959cab;--line:#262a33;--accent:#8b85ff;--accent-ink:#0e1014;--soft:#1c1d33;--gold:#241f12;--gold-line:#5c4a1c;--gold-ink:#fef3c7;--pill:#20242d}}
+:root[data-theme=dark]{--bg:#0e1014;--card:#161920;--ink:#e9eaee;--muted:#959cab;--line:#262a33;--accent:#8b85ff;--accent-ink:#0e1014;--soft:#1c1d33;--gold:#241f12;--gold-line:#5c4a1c;--gold-ink:#fef3c7;--pill:#20242d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:inherit}.wrap{max-width:900px;margin:0 auto;padding:0 16px}
 nav{display:flex;align-items:center;gap:16px;padding:18px 0;flex-wrap:wrap}
@@ -70,7 +70,7 @@ ul.jobs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-r
 .job-co{color:var(--ink);margin-top:2px}.job-co a{text-decoration:none}.job-co a:hover{text-decoration:underline}.job-co .cat{color:var(--muted)}
 .job-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--muted);font-size:13px;margin-top:6px}
 .pill{background:var(--pill);border-radius:999px;padding:1px 9px;color:var(--ink)}.pill.remote{background:var(--soft);color:var(--accent)}
-.via{font-style:italic}.badge{background:var(--gold-line);color:#3b2f0b;border-radius:6px;font-size:11px;font-weight:700;padding:1px 6px;text-transform:uppercase;letter-spacing:.04em}
+.via{font-style:italic}.badge{background:var(--gold-line);color:var(--gold-ink);border-radius:6px;font-size:11px;font-weight:700;padding:1px 6px;text-transform:uppercase;letter-spacing:.04em}
 .job-side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}.age{color:var(--muted);font-size:13px}
 .apply{font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px}.apply:hover{border-color:var(--accent);color:var(--accent)}
 .more{display:block;margin:14px auto 0}
@@ -91,6 +91,7 @@ footer a{color:var(--muted)}
 function layout({ title, description, depth = 0, body, canonical = "" }) {
   const p = "../".repeat(depth);
   const fullTitle = title ? `${title} · ${config.siteName}` : `${config.siteName}: ${config.siteTagline}`;
+  const hasCover = fs.existsSync(path.join(config.rootDir, "static", "listing-cover.png"));
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -103,7 +104,7 @@ function layout({ title, description, depth = 0, body, canonical = "" }) {
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description || config.siteTagline)}">
 <meta property="og:type" content="website">
-<style>${CSS}</style>
+${hasCover ? `<meta property="og:image" content="${esc(config.siteUrl)}/listing-cover.png">\n` : ""}<style>${CSS}</style>
 ${config.analyticsSnippet}
 </head>
 <body>
@@ -147,7 +148,26 @@ function write(dir, file, content) {
 
 const groupBy = (arr, key) => arr.reduce((m, x) => (m.get(x[key])?.push(x) ?? m.set(x[key], [x]), m), new Map());
 
-export function buildSite(jobs) {
+function disambiguateSlugs(rawJobs) {
+  const slugOwners = new Map();
+  const resolved = new Map();
+  return rawJobs.map((j) => {
+    const base = j.company_slug || "company";
+    const coKey = `${base}\0${j.company.toLowerCase()}`;
+    if (!resolved.has(coKey)) {
+      let slug = base;
+      let n = 2;
+      while (slugOwners.has(slug)) slug = `${base}-${n++}`;
+      slugOwners.set(slug, coKey);
+      resolved.set(coKey, slug);
+    }
+    const slug = resolved.get(coKey);
+    return slug === j.company_slug ? j : { ...j, company_slug: slug };
+  });
+}
+
+export function buildSite(rawJobs) {
+  const jobs = disambiguateSlugs(rawJobs);
   // Clean old generated pages (only the folders this generator owns).
   for (const d of ["companies", "categories", "remote", "post-a-job"]) {
     fs.rmSync(path.join(config.siteDir, d), { recursive: true, force: true });
@@ -207,7 +227,7 @@ async function load(){if(!all){all=await (await fetch("jobs.json")).json()}}
 async function onFilter(){await load();shown=PAGE;filter()}
 [q,cat,rem].forEach(el=>el.addEventListener("input",onFilter));
 more.addEventListener("click",async()=>{await load();if(!rows.length)filter();shown+=PAGE;render()});
-const h=new URLSearchParams(location.search);if(h.get("q")){q.value=h.get("q");onFilter()}
+const h=new URLSearchParams(location.search);if(h.get("q")||h.get("cat")||h.get("rem")){if(h.get("q"))q.value=h.get("q");if(h.get("cat"))cat.value=h.get("cat");if(h.get("rem"))rem.value=h.get("rem");onFilter()}
 })();
 </script>`;
   write("", "index.html", layout({ body: home, canonical: "" }));
@@ -269,8 +289,9 @@ ${pages.map((u) => `<url><loc>${esc(config.siteUrl)}/${esc(u)}</loc></url>`).joi
   write("", "robots.txt", `User-agent: *\nAllow: /\nSitemap: ${config.siteUrl}/sitemap.xml\n`);
 
   // Copy static assets (e.g. static/listing-cover.png → public/listing-cover.png).
-  if (fs.existsSync("static")) {
-    for (const f of fs.readdirSync("static")) fs.copyFileSync(path.join("static", f), path.join(config.siteDir, f));
+  const staticDir = path.join(config.rootDir, "static");
+  if (fs.existsSync(staticDir)) {
+    for (const f of fs.readdirSync(staticDir)) fs.copyFileSync(path.join(staticDir, f), path.join(config.siteDir, f));
   }
 
   return { pages: pages.length, jobs: jobs.length, companies: companies.length };
@@ -321,7 +342,7 @@ function rss(items) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <title>${x(config.siteName)}</title><link>${x(config.siteUrl)}/</link><description>${x(config.siteTagline)}</description>
-${items.map((j) => `<item><title>${x(`${j.title} at ${j.company}`)}</title><link>${x(j.apply_url)}</link><guid isPermaLink="false">${x(j.id)}</guid><pubDate>${new Date(j.posted_at).toUTCString()}</pubDate><description>${x([j.featured ? "Featured" : "", j.location, REMOTE_LABEL[j.remote], j.salary].filter(Boolean).join(" · "))}</description></item>`).join("\n")}
+${items.map((j) => `<item><title>${x(`${j.title} at ${j.company}`)}</title><link>${safeUrl(j.apply_url)}</link><guid isPermaLink="false">${x(j.id)}</guid><pubDate>${new Date(j.posted_at).toUTCString()}</pubDate><description>${x([j.featured ? "Featured" : "", j.location, REMOTE_LABEL[j.remote], j.salary].filter(Boolean).join(" · "))}</description></item>`).join("\n")}
 </channel></rss>
 `;
 }

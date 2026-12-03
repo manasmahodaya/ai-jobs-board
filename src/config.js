@@ -1,9 +1,13 @@
 // Central configuration. Everything is overridable with environment variables
 // (or a .env file) so the same code runs locally and in GitHub Actions.
 import fs from "node:fs";
+import path from "node:path";
 
-if (fs.existsSync(".env")) {
-  for (const line of fs.readFileSync(".env", "utf8").split("\n")) {
+const ROOT = path.resolve(import.meta.dirname, "..");
+const envPath = path.join(ROOT, ".env");
+
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
@@ -12,8 +16,10 @@ const env = process.env;
 const list = (v, d) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : d);
 
 export const config = {
+  rootDir: ROOT,
+
   // ---------- Sources (all free) ----------
-  companiesFile: "data/companies.json", // Greenhouse / Ashby / Lever careers boards
+  companiesFile: path.join(ROOT, "data", "companies.json"), // Greenhouse / Ashby / Lever careers boards
   sources: list(env.SOURCES, ["ats", "hackernews", "remoteok"]), // add "x" if you have an X API key
 
   // Optional: X (paid API) + Claude (paid per use). Off unless keys are set.
@@ -29,12 +35,12 @@ export const config = {
   communityMaxAgeDays: Number(env.MAX_AGE_DAYS || 45), // HN / X posts expire after this
 
   // ---------- Storage ----------
-  jobsFile: "data/jobs.json",
-  featuredFile: "data/featured.json",
-  stateFile: "data/state.json",
+  jobsFile: path.join(ROOT, "data", "jobs.json"),
+  featuredFile: path.join(ROOT, "data", "featured.json"),
+  stateFile: path.join(ROOT, "data", "state.json"),
 
   // ---------- Site ----------
-  siteDir: env.SITE_DIR || "public",
+  siteDir: env.SITE_DIR ? path.resolve(ROOT, env.SITE_DIR) : path.join(ROOT, "public"),
   siteUrl: (env.SITE_URL || "https://example.github.io/ai-jobs").replace(/\/$/, ""), // for sitemap/RSS
   siteName: env.SITE_NAME || "AI Jobs Board",
   siteTagline: env.SITE_TAGLINE || "Every open role at the top AI companies, in one place. Updated every 6 hours.",

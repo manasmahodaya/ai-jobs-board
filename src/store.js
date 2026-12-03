@@ -61,27 +61,34 @@ export function mergeJobs(previous, results) {
   );
   const added = all.filter((j) => !prevIds.has(j.id));
 
-  writeJson(config.jobsFile, sortJobs(all), false);
-  return { all: sortJobs(all), added };
+  const sorted = sortJobs(all);
+  writeJson(config.jobsFile, sorted, false);
+  return { all: sorted, added };
 }
 
 // Paid featured listings live in data/featured.json (edited by you or `npm run feature`).
 // An entry either boosts an existing job ({ id, expires_at }) or is a full job.
 export function applyFeatured(jobs) {
   const now = Date.now();
-  const featured = readJson(config.featuredFile, []).filter(
-    (f) => !f.expires_at || new Date(f.expires_at).getTime() > now,
-  );
+  const featured = readJson(config.featuredFile, []).filter((f) => {
+    if (!f.expires_at) return true;
+    const exp = new Date(f.expires_at).getTime();
+    return Number.isFinite(exp) && exp > now;
+  });
   const byId = new Map(jobs.map((j) => [j.id, j]));
   for (const f of featured) {
     const base = byId.get(f.id);
-    byId.set(
-      f.id,
-      makeJob({ ...(base || {}), ...f, source: base?.source || "direct", featured: true }),
-    );
+    const candidate = { ...(base || {}), ...f, source: base?.source || "direct", featured: true };
+    // Skip ID-only boosts whose underlying job is no longer active.
+    if (!candidate.title || !candidate.apply_url) continue;
+    byId.set(f.id, makeJob(candidate));
   }
   return sortJobs([...byId.values()]);
 }
 
 export const sortJobs = (jobs) =>
-  jobs.sort((a, b) => (b.featured - a.featured) || (new Date(b.posted_at) - new Date(a.posted_at)));
+  jobs.sort(
+    (a, b) =>
+      (Number(b.featured) - Number(a.featured)) ||
+      ((new Date(b.posted_at).getTime() || 0) - (new Date(a.posted_at).getTime() || 0)),
+  );
