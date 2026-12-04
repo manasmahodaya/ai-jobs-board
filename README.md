@@ -17,6 +17,7 @@ npm run serve      # preview at http://localhost:3000
 | `npm start` | Fetch all sources and rebuild the site |
 | `npm run publish` | Rebuild the site from saved data (no network) |
 | `npm run feature -- …` | Add a paid featured listing (see below) |
+| `npm run outreach` | Collect "we're hiring" leads into `data/outreach.csv` & `data/outreach.md` |
 
 ## How it's built
 

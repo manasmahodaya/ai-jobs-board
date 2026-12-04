@@ -34,10 +34,18 @@ export const config = {
   minConfidence: Number(env.MIN_CONFIDENCE || 0.7),
   communityMaxAgeDays: Number(env.MAX_AGE_DAYS || 45), // HN / X posts expire after this
 
+  // Optional: Bluesky (free App Password) for social "we're hiring" outreach leads.
+  bskyIdentifier: env.BSKY_IDENTIFIER || "",
+  bskyAppPassword: env.BSKY_APP_PASSWORD || "",
+  bskyQueries: list(env.BSKY_QUERIES, ['"we\'re hiring" AI', '"we are hiring" AI', '"now hiring" ML']),
+
   // ---------- Storage ----------
   jobsFile: path.join(ROOT, "data", "jobs.json"),
   featuredFile: path.join(ROOT, "data", "featured.json"),
   stateFile: path.join(ROOT, "data", "state.json"),
+  outreachCsvFile: path.join(ROOT, "data", "outreach.csv"),
+  outreachMdFile: path.join(ROOT, "data", "outreach.md"),
+  outreachStateFile: path.join(ROOT, "data", "outreach-state.json"),
 
   // ---------- Site ----------
   siteDir: env.SITE_DIR ? path.resolve(ROOT, env.SITE_DIR) : path.join(ROOT, "public"),
@@ -62,4 +70,5 @@ export const config = {
   airtableBaseId: env.AIRTABLE_BASE_ID || "",
   airtableTable: env.AIRTABLE_TABLE || "Jobs",
   webhookUrl: env.WEBHOOK_URL || "",
+  outreachWebhookUrl: env.OUTREACH_WEBHOOK_URL || "",
 };

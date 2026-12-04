@@ -42,6 +42,8 @@ describe("buildSite", () => {
         company: "Acme",
         title: "AI Engineer",
         remote: "remote",
+        contact_email: "secret@acme.test",
+        contact_handle: "@acme",
         apply_url: "https://remoteok.com/remote-jobs/2",
       }),
       makeJob({
@@ -75,6 +77,7 @@ describe("buildSite", () => {
     const slim = JSON.parse(fs.readFileSync(path.join(tmpDir, "jobs.json"), "utf8"));
     const acmeSlugs = new Set(slim.filter((j) => j.company.startsWith("Acme")).map((j) => j.company_slug));
     assert.equal(acmeSlugs.size, 3);
+    assert.ok(slim.every((j) => !("contact_email" in j) && !("contact_handle" in j)));
 
     assert.ok(fs.existsSync(path.join(tmpDir, "listing-cover.png")));
     assert.ok(fs.existsSync(path.join(tmpDir, "sitemap.xml")));

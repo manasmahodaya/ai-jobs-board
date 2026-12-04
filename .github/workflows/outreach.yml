@@ -1,0 +1,48 @@
+# Collects new "we're hiring" / AI hiring leads every day and uploads
+# data/outreach.csv & data/outreach.md as a downloadable GitHub Actions artifact.
+name: outreach
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outreach
+  cancel-in-progress: false
+
+jobs:
+  collect-leads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Remember already-seen companies/posts across runs so you only get fresh leads.
+      - uses: actions/cache@v4
+        with:
+          path: data/outreach-state.json
+          key: outreach-${{ github.run_id }}
+          restore-keys: outreach-
+      - run: node src/outreach.js
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://manasmahodaya.github.io/ai-jobs-board' }}
+          SITE_NAME: ${{ vars.SITE_NAME }}
+          FEATURED_PRICE: ${{ vars.FEATURED_PRICE }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BSKY_IDENTIFIER: ${{ secrets.BSKY_IDENTIFIER }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          OUTREACH_WEBHOOK_URL: ${{ secrets.OUTREACH_WEBHOOK_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: outreach-leads
+          path: |
+            data/outreach.csv
+            data/outreach.md
+          retention-days: 30

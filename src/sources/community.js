@@ -1,5 +1,5 @@
 // Free community sources, filtered to the board's niche (AI/ML).
-import { makeJob, isNicheMatch } from "../normalize.js";
+import { extractEmail, makeJob, isNicheMatch } from "../normalize.js";
 import { fetchJson } from "./http.js";
 
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; ai-jobs-board/1.0)" };
@@ -29,6 +29,8 @@ export function parseHnComment(c) {
     salary: firstLine.match(/[$€£]\s?\d[\d,.]*\s?[kK]?(?:\s?[-–]\s?[$€£]?\d[\d,.]*\s?[kK]?)?/)?.[0] || null,
     apply_url: url || `https://news.ycombinator.com/item?id=${c.id}`,
     source_url: `https://news.ycombinator.com/item?id=${c.id}`,
+    contact_email: extractEmail(text),
+    contact_handle: `hn:${c.author}`,
     posted_at: c.created_at,
     summary: text.slice(0, 600),
   });
@@ -43,6 +45,34 @@ export async function hackerNews() {
 
   const thread = await fetchJson(`https://hn.algolia.com/api/v1/items/${story.objectID}`, UA);
   return (thread?.children || []).map(parseHnComment).filter(Boolean);
+}
+
+// ---- Recent HN "we're hiring" / "we are hiring" comments across all threads ----
+export async function hackerNewsHiringComments(maxAgeDays = 30) {
+  const cutoffSec = Math.floor((Date.now() - maxAgeDays * 86_400_000) / 1000);
+  const queries = ['"we\'re hiring"', '"we are hiring"'];
+  const seen = new Set();
+  const posts = [];
+
+  for (const q of queries) {
+    const url = `https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=${encodeURIComponent(q)}&numericFilters=created_at_i>${cutoffSec}&hitsPerPage=50`;
+    const body = await fetchJson(url, UA);
+    for (const hit of body?.hits || []) {
+      const id = String(hit.objectID || "");
+      if (!id || seen.has(id) || !hit.comment_text || !hit.author) continue;
+      seen.add(id);
+      const text = htmlToText(hit.comment_text);
+      if (!isNicheMatch(text)) continue;
+      posts.push({
+        id,
+        text,
+        created_at: hit.created_at,
+        author: { username: hit.author, name: hit.author },
+        url: `https://news.ycombinator.com/item?id=${id}`,
+      });
+    }
+  }
+  return posts;
 }
 
 function htmlToText(html) {

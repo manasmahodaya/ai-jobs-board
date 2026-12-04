@@ -8,7 +8,8 @@
     "start": "node src/run.js",
     "serve": "npx --yes serve public",
     "publish": "node src/run.js --publish-only",
-    "feature": "node src/feature.js"
+    "feature": "node src/feature.js",
+    "outreach": "node src/outreach.js"
   },
   "keywords": [],
   "author": "",

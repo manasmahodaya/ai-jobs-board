@@ -8,7 +8,7 @@ describe("parseHnComment", () => {
       id: 42001,
       author: "founder",
       created_at: "2026-11-01T12:00:00.000Z",
-      text: 'Acme&#x27;s AI Lab (YC W25) | Senior ML Engineer | San Francisco &amp; Remote | $180k&ndash;$220k<p>We build LLM agents. Apply at <a href="https://acme.ai/careers/ml">https:&#x2F;&#x2F;acme.ai&#x2F;careers&#x2F;ml</a>.',
+      text: 'Acme&#x27;s AI Lab (YC W25) | Senior ML Engineer | San Francisco &amp; Remote | $180k&ndash;$220k<p>We build LLM agents. Email hiring [at] acme.ai or apply at <a href="https://acme.ai/careers/ml">https:&#x2F;&#x2F;acme.ai&#x2F;careers&#x2F;ml</a>.',
     });
 
     assert.ok(job);
@@ -18,6 +18,8 @@ describe("parseHnComment", () => {
     assert.equal(job.remote, "remote");
     assert.equal(job.salary, "$180k–$220k");
     assert.equal(job.apply_url, "https://acme.ai/careers/ml");
+    assert.equal(job.contact_email, "hiring@acme.ai");
+    assert.equal(job.contact_handle, "hn:founder");
     assert.equal(job.category, "ml");
   });
 

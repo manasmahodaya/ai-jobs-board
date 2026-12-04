@@ -3,4 +3,7 @@ node_modules/
 public/
 data/jobs.json
 data/state.json
+data/outreach.csv
+data/outreach.md
+data/outreach-state.json
 *.zip

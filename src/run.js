@@ -8,7 +8,7 @@ import { config } from "./config.js";
 import { ATS } from "./sources/ats.js";
 import { hackerNews, remoteOk } from "./sources/community.js";
 import { loadJobs, loadState, saveState, mergeJobs, applyFeatured } from "./store.js";
-import { makeJob } from "./normalize.js";
+import { makeJob, extractEmail } from "./normalize.js";
 import { buildSite } from "./publish/site.js";
 import { pushToAirtable, pushToWebhook } from "./publish/nocode.js";
 
@@ -66,7 +66,10 @@ async function fetchX() {
     .map((j) => makeJob({
       id: `x:${j.id}`, source: "x", company: j.company || j.author?.name, title: j.role || "Open role",
       location: j.location, remote: j.remote, employment_type: j.employment_type, salary: j.salary,
-      apply_url: j.apply_url, source_url: j.post_url, posted_at: j.posted_at, tags: j.tags, summary: j.text,
+      apply_url: j.apply_url, source_url: j.post_url,
+      contact_email: extractEmail(j.text),
+      contact_handle: j.author?.username ? `@${j.author.username}` : null,
+      posted_at: j.posted_at, tags: j.tags, summary: j.text,
     }));
 }
 

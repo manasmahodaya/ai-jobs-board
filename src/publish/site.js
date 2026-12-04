@@ -278,7 +278,7 @@ ${postJobBox("../")}`;
   pages.push("post-a-job/");
 
   // ---------- Data, feed, sitemap ----------
-  const slim = jobs.map(({ summary, tags, expires_at, source_url, ...j }) => j);
+  const slim = jobs.map(({ summary, tags, expires_at, source_url, contact_email, contact_handle, ...j }) => j);
   write("", "jobs.json", JSON.stringify(slim));
   write("", "feed.xml", rss(jobs.slice(0, 100)));
   write("", "sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>

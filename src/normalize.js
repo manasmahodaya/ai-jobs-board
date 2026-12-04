@@ -54,6 +54,14 @@ function companySlug(name) {
   return `co-${crypto.createHash("sha1").update(raw).digest("hex").slice(0, 8)}`;
 }
 
+export function extractEmail(text) {
+  const m = String(text || "").match(/\b([a-z0-9._%+-]+)\s*(?:@|\[at\]|\(at\))\s*([a-z0-9.-]+\.[a-z]{2,})\b/i);
+  if (!m) return null;
+  const email = `${m[1]}@${m[2]}`.toLowerCase();
+  if (/\.(png|jpg|jpeg|gif|svg|webp)$/i.test(email)) return null;
+  return email;
+}
+
 export function makeJob(j) {
   const posted = j.posted_at && !isNaN(new Date(j.posted_at)) ? new Date(j.posted_at).toISOString() : new Date().toISOString();
   return {
@@ -69,6 +77,8 @@ export function makeJob(j) {
     salary: j.salary || null,
     apply_url: j.apply_url,
     source_url: j.source_url || null,
+    contact_email: j.contact_email || null,
+    contact_handle: j.contact_handle || null,
     posted_at: posted,
     tags: j.tags || [],
     summary: j.summary || null,
