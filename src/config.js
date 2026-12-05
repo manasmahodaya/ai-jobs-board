@@ -58,7 +58,7 @@ export const config = {
   // Featured listing: employer fills a free form (Tally / Google Forms), then pays via a
   // payment link (Stripe Payment Links, Lemon Squeezy, Gumroad, Razorpay Payment Pages).
   // None of these cost anything until you make a sale.
-  featuredPrice: env.FEATURED_PRICE || "$49",
+  featuredPrice: env.FEATURED_PRICE || "$1",
   featuredDays: Number(env.FEATURED_DAYS || 30),
   postJobFormUrl: env.POST_JOB_FORM_URL || "",
   paymentUrl: env.PAYMENT_URL || "",
