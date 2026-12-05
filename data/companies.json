@@ -1,5 +1,10 @@
 [
   {
+    "name": "Abridge",
+    "source": "ashby",
+    "slug": "abridge"
+  },
+  {
     "name": "Anthropic",
     "source": "greenhouse",
     "slug": "anthropic"
@@ -18,6 +23,11 @@
     "name": "Baseten",
     "source": "ashby",
     "slug": "baseten"
+  },
+  {
+    "name": "Braintrust",
+    "source": "ashby",
+    "slug": "braintrust"
   },
   {
     "name": "Cerebras",
@@ -63,6 +73,11 @@
     "name": "Descript",
     "source": "greenhouse",
     "slug": "descript"
+  },
+  {
+    "name": "E2B",
+    "source": "ashby",
+    "slug": "e2b"
   },
   {
     "name": "ElevenLabs",
@@ -118,6 +133,11 @@
     "name": "LangChain",
     "source": "ashby",
     "slug": "langchain"
+  },
+  {
+    "name": "Letta",
+    "source": "ashby",
+    "slug": "letta"
   },
   {
     "name": "LlamaIndex",
@@ -180,6 +200,11 @@
     "slug": "poolside"
   },
   {
+    "name": "Radar",
+    "source": "ashby",
+    "slug": "radar"
+  },
+  {
     "name": "Replit",
     "source": "ashby",
     "slug": "replit"
@@ -210,6 +235,11 @@
     "slug": "stabilityai"
   },
   {
+    "name": "Starbridge",
+    "source": "ashby",
+    "slug": "starbridge"
+  },
+  {
     "name": "Suno",
     "source": "ashby",
     "slug": "suno"
@@ -230,6 +260,11 @@
     "slug": "togetherai"
   },
   {
+    "name": "Unstructured",
+    "source": "ashby",
+    "slug": "unstructured"
+  },
+  {
     "name": "Vercel",
     "source": "greenhouse",
     "slug": "vercel"
@@ -238,6 +273,11 @@
     "name": "Weaviate",
     "source": "ashby",
     "slug": "weaviate"
+  },
+  {
+    "name": "WireScreen",
+    "source": "ashby",
+    "slug": "wirescreen"
   },
   {
     "name": "Writer",
