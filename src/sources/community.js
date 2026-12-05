@@ -1,5 +1,5 @@
 // Free community sources, filtered to the board's niche (AI/ML).
-import { extractEmail, makeJob, isNicheMatch } from "../normalize.js";
+import { extractEmail, makeJob, isNicheMatch, isHeadlineMatch } from "../normalize.js";
 import { fetchJson } from "./http.js";
 
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; ai-jobs-board/1.0)" };
@@ -7,7 +7,7 @@ const UA = { "User-Agent": "Mozilla/5.0 (compatible; ai-jobs-board/1.0)" };
 export function parseHnComment(c) {
   if (!c?.text || !c?.author) return null;
   const text = htmlToText(c.text);
-  if (!isNicheMatch(text)) return null;
+  if (!isHeadlineMatch(text)) return null;
 
   const firstLine = text.split("\n")[0];
   const parts = firstLine.split(/\s*\|\s*/).map((s) => s.trim()).filter(Boolean);
@@ -62,7 +62,7 @@ export async function hackerNewsHiringComments(maxAgeDays = 30) {
       if (!id || seen.has(id) || !hit.comment_text || !hit.author) continue;
       seen.add(id);
       const text = htmlToText(hit.comment_text);
-      if (!isNicheMatch(text)) continue;
+      if (!isHeadlineMatch(text)) continue;
       posts.push({
         id,
         text,

@@ -34,8 +34,10 @@ export const categoryName = (slug) =>
   (CATEGORIES.find((c) => c[0] === slug) || OTHER)[1];
 
 // For community sources (HN, Remote OK, X) that are not AI-specific.
-const NICHE = /\b(ai|a\.i\.|ml|llms?|machine learning|deep learning|genai|generative|nlp|computer vision|agents?|rag|pytorch|transformers?|foundation models?|inference)\b/i;
+const NICHE = /\b(ai|a\.i\.|ml|llms?|machine learning|deep learning|genai|generative|nlp|computer vision|rag|pytorch|transformers?|foundation models?|inference)\b/i;
 export const isNicheMatch = (text) => NICHE.test(text);
+// Stricter: AI must appear in the headline line (e.g. "Company | Role | Location"), not just the body.
+export const isHeadlineMatch = (text) => NICHE.test(String(text || "").split("\n")[0].slice(0, 200));
 
 export const slugify = (s) =>
   String(s || "")
