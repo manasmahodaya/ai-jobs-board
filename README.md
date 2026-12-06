@@ -64,14 +64,14 @@ A custom domain (about $10/year) is optional. It's the only thing here you'd eve
 
 ## Make money
 
-### 1. Featured listings ($49 for 30 days)
+### 1. Featured listings ($1 for 30 days)
 Set these as GitHub Variables (or in `.env` locally):
 
 | Variable | Free tool |
 |---|---|
 | `POST_JOB_FORM_URL` | [Tally](https://tally.so) or Google Forms. Ask for title, company, location, remote?, salary, apply link and email. |
 | `PAYMENT_URL` | Stripe Payment Links, Lemon Squeezy, Gumroad, or Razorpay Payment Pages (India). No monthly fee; they take a percentage of each sale. |
-| `FEATURED_PRICE` | Start at `$49`. Raise the price once you have traffic. |
+| `FEATURED_PRICE` | Defaults to `$1`. Leave it unset to keep $1, or set it to raise the price once you have traffic. |
 
 When someone pays:
 
