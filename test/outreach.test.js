@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { extractEmail, makeJob } from "../src/normalize.js";
 import { extractJobs } from "../src/extract.js";
-import { formatCsv, formatMarkdown, toOutreachLeads } from "../src/outreach.js";
+import { boardIndex, formatCsv, formatMarkdown, toOutreachLeads } from "../src/outreach.js";
 
 describe("extractEmail", () => {
   it("extracts direct and obfuscated founder emails", () => {
@@ -88,5 +88,34 @@ describe("outreach lead generation", () => {
     const md = formatMarkdown(leads);
     assert.ok(md.includes("## 1. TinyAI — Founding ML Engineer (hackernews)"));
     assert.ok(md.includes("mailto:ceo@tinyai.dev"));
+    assert.ok(md.includes("Nothing here has been sent"));
+  });
+
+  const hnJob = makeJob({
+    id: "hn:300",
+    source: "hackernews",
+    company: "TinyAI",
+    title: "Founding ML Engineer",
+    apply_url: "https://tinyai.dev/jobs",
+  });
+
+  it("only claims a listing for jobs that are on the published board", () => {
+    // The site renamed the slug to avoid a clash, so the link must use the board's slug.
+    const board = boardIndex([{ id: "hn:300", company_slug: "tinyai-2" }]);
+    const [listed] = toOutreachLeads([hnJob], { board });
+    assert.equal(listed.on_board, "yes");
+    assert.ok(listed.pitch_message.includes("I listed it on"));
+    assert.ok(listed.board_url.endsWith("/companies/tinyai-2/"));
+    assert.ok(listed.pitch_message.includes(listed.board_url));
+  });
+
+  it("does not claim a listing when the job is missing or the board can't be read", () => {
+    for (const board of [boardIndex([{ id: "other", company_slug: "x" }]), null]) {
+      const [lead] = toOutreachLeads([hnJob], { board });
+      assert.equal(lead.on_board, "no");
+      assert.equal(lead.board_url, "");
+      assert.ok(!/listed/i.test(lead.pitch_subject + lead.pitch_message));
+      assert.ok(!lead.pitch_message.includes("/companies/"));
+    }
   });
 });

@@ -18,6 +18,13 @@ npm run serve      # preview at http://localhost:3000
 | `npm run publish` | Rebuild the site from saved data (no network) |
 | `npm run feature -- …` | Add a paid featured listing (see below) |
 | `npm run outreach` | Collect "we're hiring" leads into `data/outreach.csv` & `data/outreach.md` |
+| `npm test` | Run the tests (no network) |
+
+### Outreach never sends anything
+
+`npm run outreach` only writes draft pitches. Read each one and send it yourself. If you set `OUTREACH_WEBHOOK_URL`, have that automation create drafts, not send emails.
+
+Pitches say "I listed it on…" only when the job is actually on your live board. Before writing them, the script reads `SITE_URL/jobs.json`. A lead that isn't on the board, or any lead when the board can't be read, gets a pitch that makes no listing claim. The `on_board` column shows which case each lead is. `SITE_URL` must be set, so pitches never link to a placeholder address.
 
 ## How it's built
 

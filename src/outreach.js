@@ -14,23 +14,54 @@ import { hackerNews, hackerNewsHiringComments, remoteOk } from "./sources/commun
 
 const COMMUNITY_SOURCES = new Set(["hackernews", "hn-comment", "remoteok", "x", "bsky"]);
 
-export function buildPitch(lead, { siteUrl = config.siteUrl, featuredPrice = config.featuredPrice } = {}) {
+// `listedSlug` is the company's slug on the published board, or null when the job
+// is not on the board. The pitch only says "I listed it" when that is true.
+export function buildPitch(lead, { siteUrl = config.siteUrl, featuredPrice = config.featuredPrice, listedSlug = null } = {}) {
   const company = lead.company || "your team";
   const role = lead.title && lead.title !== "Multiple roles" ? lead.title : "your AI role";
-  const companyPage = `${siteUrl}/companies/${lead.company_slug || "company"}/`;
+  const companyPage = listedSlug ? `${siteUrl}/companies/${listedSlug}/` : "";
   const postJobUrl = `${siteUrl}/post-a-job/`;
-
-  const subject = `Listed ${company} on ${config.siteName}`;
-  const message =
-    `Hey — saw ${company} is hiring for ${role}. ` +
-    `I listed it on ${config.siteName} (${companyPage}), which aggregates AI roles across ~50 labs + Hacker News.\n\n` +
+  const pin =
     `Since bigger labs fill the main feed, you can pin ${role} to the top of the homepage and category page for ${config.featuredDays} days for ${featuredPrice} here: ${postJobUrl}\n\n` +
     `Happy to share a 50% launch code if you want to test it this week!`;
 
-  return { subject, message, companyPage, postJobUrl };
+  if (listedSlug) {
+    return {
+      subject: `Listed ${company} on ${config.siteName}`,
+      message:
+        `Hey — saw ${company} is hiring for ${role}. ` +
+        `I listed it on ${config.siteName} (${companyPage}), which aggregates AI roles across ~50 labs + Hacker News.\n\n` + pin,
+      companyPage,
+      postJobUrl,
+    };
+  }
+  return {
+    subject: `${company}'s ${role} on ${config.siteName}?`,
+    message:
+      `Hey — saw ${company} is hiring for ${role}. ` +
+      `I run ${config.siteName} (${siteUrl}/), which aggregates AI roles across ~50 labs + Hacker News.\n\n` + pin,
+    companyPage,
+    postJobUrl,
+  };
 }
 
-export function toOutreachLeads(jobs, { seenIds = new Set(), seenCompanies = new Set(), includeAllSources = false } = {}) {
+// Reads the published board's jobs.json and maps each job id to its company slug
+// as the site shows it. Returns null if the board can't be read, so no lead
+// claims a listing that can't be confirmed.
+export async function fetchBoardIndex(siteUrl = config.siteUrl) {
+  try {
+    const res = await fetch(`${siteUrl}/jobs.json`, { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return boardIndex(await res.json());
+  } catch (err) {
+    console.warn(`  ✗ Could not read ${siteUrl}/jobs.json (${err.message}); pitches won't claim a listing.`);
+    return null;
+  }
+}
+
+export const boardIndex = (publishedJobs) => new Map(publishedJobs.map((j) => [j.id, j.company_slug]));
+
+export function toOutreachLeads(jobs, { seenIds = new Set(), seenCompanies = new Set(), includeAllSources = false, board = null } = {}) {
   const leads = [];
   const batchIds = new Set(seenIds);
   const batchCompanies = new Set(seenCompanies);
@@ -45,7 +76,8 @@ export function toOutreachLeads(jobs, { seenIds = new Set(), seenCompanies = new
     if (coKey && coKey !== "company") batchCompanies.add(coKey);
 
     const email = j.contact_email || extractEmail(j.summary || "");
-    const { subject, message, companyPage, postJobUrl } = buildPitch(j);
+    const listedSlug = board?.get(j.id) || null;
+    const { subject, message, companyPage, postJobUrl } = buildPitch(j, { listedSlug });
     const mailto_url = email
       ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
       : "";
@@ -61,6 +93,7 @@ export function toOutreachLeads(jobs, { seenIds = new Set(), seenCompanies = new
       contact_handle: j.contact_handle || "",
       post_url: j.source_url || j.apply_url || "",
       apply_url: j.apply_url || "",
+      on_board: listedSlug ? "yes" : "no",
       board_url: companyPage,
       post_job_url: postJobUrl,
       mailto_url,
@@ -79,7 +112,7 @@ export function formatCsv(leads) {
   const cols = [
     "status", "discovered_at", "source", "company", "role", "remote",
     "contact_email", "contact_handle", "post_url", "apply_url",
-    "board_url", "pitch_subject", "pitch_message",
+    "on_board", "board_url", "pitch_subject", "pitch_message",
   ];
   const lines = [cols.join(",")];
   for (const l of leads) lines.push(cols.map((c) => csvCell(l[c])).join(","));
@@ -91,6 +124,8 @@ export function formatMarkdown(leads) {
     `# Hiring Outreach Leads (${new Date().toISOString().slice(0, 10)})`,
     "",
     `Total new leads: **${leads.length}**`,
+    "",
+    "Nothing here has been sent. Review each pitch before you send it.",
     "",
   ];
   if (!leads.length) {
@@ -107,6 +142,7 @@ export function formatMarkdown(leads) {
     lines.push(`## ${i + 1}. ${l.company} — ${l.role} (${l.source})`);
     if (contact) lines.push(`- **Contact:** ${contact}`);
     if (l.apply_url) lines.push(`- **Apply URL:** ${l.apply_url}`);
+    lines.push(`- **On the board:** ${l.on_board === "yes" ? `yes, ${l.board_url}` : "no (the pitch doesn't claim it is)"}`);
     lines.push(`- **Pitch:**\n\n> ${l.pitch_message.replace(/\n/g, "\n> ")}\n`);
   }
   return lines.join("\n");
@@ -204,11 +240,18 @@ async function main() {
   const seenIds = new Set(state.seenIds || []);
   const seenCompanies = new Set(state.seenCompanies || []);
 
+  // Pitches link to the board, so a placeholder address would send people to a dead page.
+  if (/\/\/example\./.test(config.siteUrl)) {
+    throw new Error("SITE_URL is not set. Set it to your live board's address before generating pitches.");
+  }
+
   const jobs = args.has("--from-jobs") ? loadJobs() : await collectLiveLeads();
+  const board = await fetchBoardIndex();
   const leads = toOutreachLeads(jobs, {
     seenIds,
     seenCompanies,
     includeAllSources: args.has("--all"),
+    board,
   });
 
   fs.mkdirSync(path.dirname(config.outreachCsvFile), { recursive: true });
