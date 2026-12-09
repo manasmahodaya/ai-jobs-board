@@ -15,6 +15,11 @@
     "slug": "anyscale"
   },
   {
+    "name": "Arize AI",
+    "source": "greenhouse",
+    "slug": "arizeai"
+  },
+  {
     "name": "AssemblyAI",
     "source": "greenhouse",
     "slug": "assemblyai"
@@ -53,6 +58,11 @@
     "name": "CoreWeave",
     "source": "greenhouse",
     "slug": "coreweave"
+  },
+  {
+    "name": "Crusoe",
+    "source": "ashby",
+    "slug": "crusoe"
   },
   {
     "name": "Databricks",
@@ -150,6 +160,11 @@
     "slug": "lovable"
   },
   {
+    "name": "Luma AI",
+    "source": "ashby",
+    "slug": "lumaai"
+  },
+  {
     "name": "Magic",
     "source": "ashby",
     "slug": "magic"
@@ -203,6 +218,11 @@
     "name": "Radar",
     "source": "ashby",
     "slug": "radar"
+  },
+  {
+    "name": "Reka",
+    "source": "ashby",
+    "slug": "reka"
   },
   {
     "name": "Replit",
