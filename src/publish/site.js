@@ -113,6 +113,7 @@ ${config.analyticsSnippet}
   <a class="brand" href="${p}./">${esc(config.siteName)}</a>
   <a href="${p}remote/">Remote</a>
   <a href="${p}india/">India</a>
+  <a href="${p}non-tech/">Non-tech</a>
   <a href="${p}companies/">Companies</a>
   ${config.newsletterUrl ? `<a href="${safeUrl(config.newsletterUrl)}" target="_blank" rel="noopener">Job alerts</a>` : `<a class="opt" href="${p}feed.xml">RSS</a>`}
   <a class="btn" href="${p}post-a-job/">Post a job</a>
@@ -170,7 +171,7 @@ function disambiguateSlugs(rawJobs) {
 export function buildSite(rawJobs) {
   const jobs = disambiguateSlugs(rawJobs);
   // Clean old generated pages (only the folders this generator owns).
-  for (const d of ["companies", "categories", "remote", "india", "post-a-job"]) {
+  for (const d of ["companies", "categories", "remote", "india", "non-tech", "post-a-job"]) {
     fs.rmSync(path.join(config.siteDir, d), { recursive: true, force: true });
   }
 
@@ -280,6 +281,16 @@ ${postJobBox("../")}`;
     heading: "Jobs in India",
     intro: `${indiaJobs.length} open roles in India at ${indiaCos} AI companies. Local candidates need no visa.`,
     jobs: indiaJobs, depth: 1, canonical: "india/",
+  }));
+
+  // ---------- Non-tech roles (sales, marketing, support, operations, finance, HR, legal, recruiting) ----------
+  const nonTech = jobs.filter((j) => j.category === "gtm" || j.category === "other");
+  pages.push("non-tech/");
+  write("non-tech", "index.html", listPage({
+    title: "Non-tech jobs at AI companies",
+    heading: "Non-tech jobs",
+    intro: `${nonTech.length} open sales, marketing, support, operations and other non-engineering roles at AI companies.`,
+    jobs: nonTech, depth: 1, canonical: "non-tech/",
   }));
 
   // ---------- Post a job (the money page) ----------
