@@ -112,6 +112,7 @@ ${config.analyticsSnippet}
 <nav>
   <a class="brand" href="${p}./">${esc(config.siteName)}</a>
   <a href="${p}remote/">Remote</a>
+  <a href="${p}india/">India</a>
   <a href="${p}companies/">Companies</a>
   ${config.newsletterUrl ? `<a href="${safeUrl(config.newsletterUrl)}" target="_blank" rel="noopener">Job alerts</a>` : `<a class="opt" href="${p}feed.xml">RSS</a>`}
   <a class="btn" href="${p}post-a-job/">Post a job</a>
@@ -169,7 +170,7 @@ function disambiguateSlugs(rawJobs) {
 export function buildSite(rawJobs) {
   const jobs = disambiguateSlugs(rawJobs);
   // Clean old generated pages (only the folders this generator owns).
-  for (const d of ["companies", "categories", "remote", "post-a-job"]) {
+  for (const d of ["companies", "categories", "remote", "india", "post-a-job"]) {
     fs.rmSync(path.join(config.siteDir, d), { recursive: true, force: true });
   }
 
@@ -268,6 +269,18 @@ const h=new URLSearchParams(location.search);if(h.get("q")||h.get("cat")||h.get(
 ${postJobBox("../")}`;
   write("companies", "index.html", layout({ title: "Companies hiring", depth: 1, body: directory, canonical: "companies/" }));
   pages.push("companies/");
+
+  // ---------- India (roles located in India; useful for candidates who need no visa) ----------
+  const INDIA = /india|bengaluru|bangalore|delhi|gurgaon|gurugram|noida|mumbai|hyderabad|pune|chennai|kolkata|ahmedabad/i;
+  const indiaJobs = jobs.filter((j) => INDIA.test(j.location || ""));
+  const indiaCos = new Set(indiaJobs.map((j) => j.company)).size;
+  pages.push("india/");
+  write("india", "index.html", listPage({
+    title: "Jobs in India at AI companies",
+    heading: "Jobs in India",
+    intro: `${indiaJobs.length} open roles in India at ${indiaCos} AI companies. Local candidates need no visa.`,
+    jobs: indiaJobs, depth: 1, canonical: "india/",
+  }));
 
   // ---------- Post a job (the money page) ----------
   write("post-a-job", "index.html", layout({
