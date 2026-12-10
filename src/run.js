@@ -8,7 +8,7 @@ import { config } from "./config.js";
 import { ATS } from "./sources/ats.js";
 import { hackerNews, remoteOk } from "./sources/community.js";
 import { loadJobs, loadState, saveState, mergeJobs, applyFeatured } from "./store.js";
-import { makeJob, extractEmail } from "./normalize.js";
+import { makeJob, extractEmail, isNicheMatch } from "./normalize.js";
 import { buildSite } from "./publish/site.js";
 import { pushToAirtable, pushToWebhook } from "./publish/nocode.js";
 
@@ -34,13 +34,19 @@ async function unit(unitKey, label, fn) {
   }
 }
 
+const isAiRole = (j) => j.category === "ml" || j.category === "research" || isNicheMatch(j.title);
+
 async function fetchAll() {
   const results = [];
   if (config.sources.includes("ats")) {
     const companies = JSON.parse(fs.readFileSync(config.companiesFile, "utf8"));
     const prefix = { greenhouse: "gh", ashby: "ab", lever: "lv" };
     results.push(...(await pool(companies, 6, (c) =>
-      unit(`${prefix[c.source]}:${c.slug}`, c.name, () => ATS[c.source](c)))));
+      unit(`${prefix[c.source]}:${c.slug}`, c.name, async () => {
+        const jobs = await ATS[c.source](c);
+        // "aiOnly": big non-AI companies (e.g. Paytm) contribute only their AI/ML roles.
+        return c.aiOnly ? jobs.filter(isAiRole) : jobs;
+      }))));
   }
   if (config.sources.includes("hackernews")) results.push(await unit("hn", "Hacker News", hackerNews));
   if (config.sources.includes("remoteok")) results.push(await unit("rok", "Remote OK", remoteOk));

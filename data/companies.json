@@ -25,9 +25,19 @@
     "slug": "assemblyai"
   },
   {
+    "name": "Atlan",
+    "source": "ashby",
+    "slug": "atlan"
+  },
+  {
     "name": "Baseten",
     "source": "ashby",
     "slug": "baseten"
+  },
+  {
+    "name": "Bolna",
+    "source": "ashby",
+    "slug": "bolna"
   },
   {
     "name": "Braintrust",
@@ -55,9 +65,20 @@
     "slug": "cohere"
   },
   {
+    "name": "Composio",
+    "source": "ashby",
+    "slug": "composio"
+  },
+  {
     "name": "CoreWeave",
     "source": "greenhouse",
     "slug": "coreweave"
+  },
+  {
+    "name": "CRED",
+    "source": "lever",
+    "slug": "cred",
+    "aiOnly": true
   },
   {
     "name": "Crusoe",
@@ -95,6 +116,11 @@
     "slug": "elevenlabs"
   },
   {
+    "name": "Ema",
+    "source": "ashby",
+    "slug": "ema"
+  },
+  {
     "name": "Figma",
     "source": "greenhouse",
     "slug": "figma"
@@ -110,9 +136,32 @@
     "slug": "gamma"
   },
   {
+    "name": "Giga ML",
+    "source": "ashby",
+    "slug": "gigaml"
+  },
+  {
+    "name": "Glance",
+    "source": "greenhouse",
+    "slug": "glance",
+    "aiOnly": true
+  },
+  {
+    "name": "Groww",
+    "source": "greenhouse",
+    "slug": "groww",
+    "aiOnly": true
+  },
+  {
     "name": "Harvey",
     "source": "ashby",
     "slug": "harvey"
+  },
+  {
+    "name": "Hevo Data",
+    "source": "lever",
+    "slug": "hevodata",
+    "aiOnly": true
   },
   {
     "name": "Hume AI",
@@ -123,6 +172,12 @@
     "name": "Ideogram",
     "source": "ashby",
     "slug": "ideogram"
+  },
+  {
+    "name": "InMobi",
+    "source": "greenhouse",
+    "slug": "inmobi",
+    "aiOnly": true
   },
   {
     "name": "Krea",
@@ -170,6 +225,12 @@
     "slug": "magic"
   },
   {
+    "name": "Meesho",
+    "source": "lever",
+    "slug": "meesho",
+    "aiOnly": true
+  },
+  {
     "name": "Mercor",
     "source": "ashby",
     "slug": "mercor"
@@ -178,6 +239,12 @@
     "name": "Midjourney",
     "source": "ashby",
     "slug": "midjourney"
+  },
+  {
+    "name": "Mindtickle",
+    "source": "lever",
+    "slug": "mindtickle",
+    "aiOnly": true
   },
   {
     "name": "Modal",
@@ -190,9 +257,20 @@
     "slug": "notion"
   },
   {
+    "name": "Observe.AI",
+    "source": "greenhouse",
+    "slug": "observeai"
+  },
+  {
     "name": "OpenAI",
     "source": "ashby",
     "slug": "openai"
+  },
+  {
+    "name": "Paytm",
+    "source": "lever",
+    "slug": "paytm",
+    "aiOnly": true
   },
   {
     "name": "Perplexity",
@@ -233,6 +311,11 @@
     "name": "Runway",
     "source": "ashby",
     "slug": "runway"
+  },
+  {
+    "name": "Sarvam AI",
+    "source": "ashby",
+    "slug": "sarvam"
   },
   {
     "name": "Scale AI",
@@ -280,6 +363,11 @@
     "slug": "togetherai"
   },
   {
+    "name": "TrueFoundry",
+    "source": "greenhouse",
+    "slug": "truefoundry"
+  },
+  {
     "name": "Unstructured",
     "source": "ashby",
     "slug": "unstructured"
@@ -303,5 +391,11 @@
     "name": "Writer",
     "source": "ashby",
     "slug": "writer"
+  },
+  {
+    "name": "Zeta",
+    "source": "lever",
+    "slug": "zeta",
+    "aiOnly": true
   }
 ]
