@@ -28,7 +28,7 @@ def rows(cal, start, end):
         if not isinstance(d, (dt.date, dt.datetime)):
             continue
         d = d.date() if isinstance(d, dt.datetime) else d
-        if s <= d <= e:
+        if s <= d <= e and rec.get("Status") != "Skipped":
             out.append({
                 "date": d.isoformat(), "weekday": d.strftime("%A"), "project": rec.get("Project"),
                 "channel": rec.get("Channel"), "format": rec.get("Format"), "topic": rec.get("Topic / hook"),
