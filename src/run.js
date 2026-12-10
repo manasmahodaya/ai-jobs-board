@@ -45,7 +45,26 @@ async function fetchAll() {
   if (config.sources.includes("hackernews")) results.push(await unit("hn", "Hacker News", hackerNews));
   if (config.sources.includes("remoteok")) results.push(await unit("rok", "Remote OK", remoteOk));
   if (config.sources.includes("x")) results.push(await unit("x", "X", fetchX));
+  // Hand-picked founder posts from X (free, no API key). Always on when the file exists.
+  if (fs.existsSync(config.xPostsFile)) results.push(await unit("xm", "Founder posts (X)", curatedXPosts));
   return results;
+}
+
+// data/x-posts.json: founder "I'm hiring" tweets added by hand. The file is the source of
+// truth (remove an entry to take it down); posts older than MAX_AGE_DAYS are hidden.
+function curatedXPosts(posts = JSON.parse(fs.readFileSync(config.xPostsFile, "utf8")), now = Date.now()) {
+  const cutoff = now - config.communityMaxAgeDays * 86_400_000;
+  return posts
+    .filter((p) => p.tweet_id && p.handle && p.title && new Date(p.posted_at).getTime() >= cutoff)
+    .map((p) => {
+      const url = `https://x.com/${p.handle}/status/${p.tweet_id}`;
+      return makeJob({
+        id: `xm:${p.tweet_id}`, source: "x", company: p.company || `@${p.handle}`, title: p.title,
+        location: p.location, remote: p.remote, salary: p.salary, apply_url: p.apply_url || url,
+        source_url: url, contact_email: p.contact_email || null, contact_handle: `@${p.handle}`,
+        posted_at: p.posted_at, category: p.category, tags: ["founder-post"], summary: p.summary,
+      });
+    });
 }
 
 // Optional paid source: X API + Claude (or keyword heuristic) extraction.

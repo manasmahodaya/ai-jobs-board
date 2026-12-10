@@ -1,0 +1,114 @@
+[
+ {
+  "tweet_id": "2130402776056516857",
+  "handle": "AndrewChurchiII",
+  "company": "Weave",
+  "title": "Software Engineer",
+  "location": "",
+  "remote": "unspecified",
+  "salary": "$150k–$250k + equity",
+  "posted_at": "2026-12-08T20:42:57Z",
+  "summary": "Founder post: hiring software engineers at Weave. Won't read your résumé — try the Weave router and tell him what you'd change."
+ },
+ {
+  "tweet_id": "2129626215736643874",
+  "handle": "traviscurnutte",
+  "company": "Telnyx",
+  "title": "Founding Growth Engineer",
+  "location": "San Francisco",
+  "remote": "onsite",
+  "salary": null,
+  "posted_at": "2026-12-06T17:17:11Z",
+  "summary": "Hiring 3 founding growth engineers in SF. $10K/month each to experiment; no degree or résumé required."
+ },
+ {
+  "tweet_id": "2129144935282770395",
+  "handle": "nikunjtaneja_",
+  "company": "Conviction Labs",
+  "title": "Founding Product Engineer",
+  "location": "Remote",
+  "remote": "remote",
+  "salary": "₹20–50 LPA + 1–3% equity",
+  "contact_email": "nikunj@convictionlabs.ai",
+  "posted_at": "2026-12-05T09:24:44Z",
+  "summary": "Founder post: hiring a founding product engineer. Remote. Email or DM."
+ },
+ {
+  "tweet_id": "2128130554742915154",
+  "handle": "deepanshuxpal",
+  "company": "Deepanshu Pal's team",
+  "title": "AI Engineer (agents, 3D, computer vision, robotics) — 6 roles",
+  "location": "Bangalore",
+  "remote": "onsite",
+  "salary": null,
+  "posted_at": "2026-12-02T14:13:57Z",
+  "summary": "Hiring 6 people in Bangalore: agents, 3D, computer vision and robotics engineers, a video editor and a GTM engineer intern. Small team with 9 H100s. DM."
+ },
+ {
+  "tweet_id": "2126775189505458526",
+  "handle": "shivamp",
+  "company": "Shivam Patel's startup",
+  "title": "Founding Engineer",
+  "location": "New York",
+  "remote": "onsite",
+  "salary": null,
+  "posted_at": "2026-11-28T20:28:13Z",
+  "summary": "Founder post: founding engineer who wants to be a future founder — code, talk to customers, start new products. In person in NYC."
+ },
+ {
+  "tweet_id": "2118023821580288065",
+  "handle": "Totzenberger",
+  "company": "Armature (YC P26)",
+  "title": "Founding Engineer / Applied AI Research / GTM",
+  "category": "engineering",
+  "location": "",
+  "remote": "unspecified",
+  "salary": null,
+  "posted_at": "2026-11-04T16:53:24Z",
+  "summary": "Four founding roles from engineering to GTM. Armature helps companies get picked by coding agents."
+ },
+ {
+  "tweet_id": "2112680595897872430",
+  "handle": "brandonguo",
+  "company": "Brandon Guo's team",
+  "title": "AI Researcher (benchmarks, synthetic data, post-training)",
+  "location": "",
+  "remote": "unspecified",
+  "salary": "$775k+ total comp",
+  "posted_at": "2026-10-20T23:01:20Z",
+  "summary": "Published research in benchmarks or synthetic data / post-training required. Interview to offer in under a week. DM."
+ },
+ {
+  "tweet_id": "2112192735784349837",
+  "handle": "RMB",
+  "company": "Rob Bailey's company",
+  "title": "Python + AI Dev Tools Developer / FDE / Account Executive",
+  "location": "US time zones or BST",
+  "remote": "unspecified",
+  "salary": null,
+  "posted_at": "2026-10-19T14:42:45Z",
+  "summary": "Hiring developers (Python + AI dev tools), FDEs and AEs. DM; no recruiters."
+ },
+ {
+  "tweet_id": "2099686187409809516",
+  "handle": "NamanyayG",
+  "company": "Namanyay's YC startup",
+  "title": "AI Content Creator (video)",
+  "location": "Remote",
+  "remote": "remote",
+  "salary": null,
+  "posted_at": "2026-09-15T02:26:12Z",
+  "summary": "Record videos using his AI tool explaining use cases. DM video samples."
+ },
+ {
+  "tweet_id": "2092690839084666958",
+  "handle": "ritvikkapila",
+  "company": "NeoSigma",
+  "title": "Founding Team — Engineering, Research, Product",
+  "location": "",
+  "remote": "unspecified",
+  "salary": null,
+  "posted_at": "2026-08-26T19:09:11Z",
+  "summary": "Hiring the founding team across engineering, research and product. Infrastructure for agents that learn from experience in production."
+ }
+]

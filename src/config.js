@@ -42,6 +42,7 @@ export const config = {
   // ---------- Storage ----------
   jobsFile: path.join(ROOT, "data", "jobs.json"),
   featuredFile: path.join(ROOT, "data", "featured.json"),
+  xPostsFile: path.join(ROOT, "data", "x-posts.json"), // hand-picked founder hiring posts from X
   stateFile: path.join(ROOT, "data", "state.json"),
   outreachCsvFile: path.join(ROOT, "data", "outreach.csv"),
   outreachMdFile: path.join(ROOT, "data", "outreach.md"),
