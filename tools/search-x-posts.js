@@ -26,16 +26,31 @@ const cutoff = Date.now() - DAYS * 86_400_000;
 const found = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// agent-reach exits non-zero when a search fails but still prints its JSON result on stdout.
+function runSearch(q) {
+  let out;
+  try {
+    out = execFileSync("agent-reach", ["twitter", "search", q, "--limit", "20", "--timeout", "150"], { encoding: "utf8", timeout: 240_000, windowsHide: true });
+  } catch (e) {
+    out = String(e.stdout || "");
+    if (!out.trim()) { console.error(`search failed for ${q}: ${e.message.split("\n")[0]}`); return null; }
+  }
+  try { return JSON.parse(out); } catch { console.error(`search ${q}: unreadable output`); return null; }
+}
+
 for (const [i, q] of QUERIES.entries()) {
   if (i) await sleep(12_000);
+  // X sometimes drops a search request ("Failed to fetch"); agent-reach then pauses X for
+  // ~100 s (UPSTREAM_BROKEN). Wait out the pause and try again, up to 3 tries per query.
   let res;
-  try {
-    const out = execFileSync("agent-reach", ["twitter", "search", q, "--limit", "20", "--timeout", "150"], { encoding: "utf8", timeout: 240_000, windowsHide: true });
-    res = JSON.parse(out);
-  } catch (e) {
-    console.error(`search failed for ${q}: ${e.message.split("\n")[0]}`);
-    continue;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    res = runSearch(q);
+    if (!res || res.ok || res.error?.code !== "UPSTREAM_BROKEN" || attempt === 3) break;
+    const wait = (res.meta?.attempts?.find((a) => a.retry_after_seconds)?.retry_after_seconds ?? 100) + 5;
+    console.error(`search ${q}: X request failed (try ${attempt}); retrying in ${wait}s`);
+    await sleep(wait * 1000);
   }
+  if (!res) continue;
   if (!res.ok) {
     console.error(`search ${q}: ${res.error?.code} ${res.error?.message || ""}`);
     if (STOP.has(res.error?.code)) break;
