@@ -25,7 +25,8 @@ if (-not $Start) {
 Set-Location $Repo
 try {
   if (-not (Test-Path $Calendar)) { throw "Calendar not found: $Calendar" }
-  git pull --ff-only -q origin main 2>&1 | ForEach-Object { Write-Log $_ }
+  git fetch -q origin main 2>&1 | ForEach-Object { Write-Log $_ }
+  git merge --ff-only -q origin/main 2>&1 | ForEach-Object { Write-Log $_ }
   $Rows = Join-Path $Work "rows-$Start.json"; $Board = Join-Path $Work "board-$Start.json"
   $Posts = Join-Path $Work "posts-$Start.json"; $Html = Join-Path $Downloads "Social-Pack-$Start.html"
 

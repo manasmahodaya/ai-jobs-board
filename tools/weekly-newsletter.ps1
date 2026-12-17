@@ -17,7 +17,8 @@ function Write-Log($msg) { "$(Get-Date -Format s)  $msg" | Tee-Object -FilePath 
 
 Set-Location $Repo
 try {
-  git pull --ff-only -q origin main 2>&1 | ForEach-Object { Write-Log $_ }
+  git fetch -q origin main 2>&1 | ForEach-Object { Write-Log $_ }
+  git merge --ff-only -q origin/main 2>&1 | ForEach-Object { Write-Log $_ }
 
   $state = if (Test-Path $StateFile) { Get-Content $StateFile -Raw | ConvertFrom-Json } else { [pscustomobject]@{ last_issue = 1 } }
   $issue = [int]$state.last_issue + 1

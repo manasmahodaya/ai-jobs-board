@@ -25,8 +25,19 @@ Get-ChildItem $Work -Filter "*-*.json" | Sort-Object Name -Descending | Select-O
 Set-Location $Repo
 try {
   Write-Log "Pulling latest from GitHub"
-  git pull --ff-only origin main 2>&1 | ForEach-Object { Write-Log $_ }
-  if ($LASTEXITCODE -ne 0) { throw "git pull failed" }
+  # The weekly tasks may pull at the same moment (missed runs all start at wake-up)
+  # and clash on .git/FETCH_HEAD, so fetch, fast-forward to origin/main, and retry.
+  $pulled = $false
+  for ($try = 1; $try -le 5 -and -not $pulled; $try++) {
+    git fetch -q origin main 2>&1 | ForEach-Object { Write-Log $_ }
+    if ($LASTEXITCODE -eq 0) {
+      git merge --ff-only -q origin/main 2>&1 | ForEach-Object { Write-Log $_ }
+      if ($LASTEXITCODE -eq 0) { $pulled = $true; break }
+    }
+    Write-Log "git update attempt $try failed; retrying in 20s"
+    Start-Sleep -Seconds 20
+  }
+  if (-not $pulled) { throw "git pull failed" }
 
   $Tweets = Join-Path $Work "tweets-$Stamp.json"
   Write-Log "Searching X with agent-reach"
