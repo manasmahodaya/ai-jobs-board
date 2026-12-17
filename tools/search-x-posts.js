@@ -30,7 +30,7 @@ for (const [i, q] of QUERIES.entries()) {
   if (i) await sleep(12_000);
   let res;
   try {
-    const out = execFileSync("agent-reach", ["twitter", "search", q, "--limit", "20"], { encoding: "utf8", timeout: 240_000, windowsHide: true });
+    const out = execFileSync("agent-reach", ["twitter", "search", q, "--limit", "20", "--timeout", "150"], { encoding: "utf8", timeout: 240_000, windowsHide: true });
     res = JSON.parse(out);
   } catch (e) {
     console.error(`search failed for ${q}: ${e.message.split("\n")[0]}`);
