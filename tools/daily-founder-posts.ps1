@@ -1,6 +1,7 @@
 # Daily: find founders posting "I'm hiring" on X and add them to the job board.
 #
-# 1. tools/search-x-posts.js searches X with agent-reach (logged in as your X account).
+# 1. tools/search-x-posts.js searches X with agent-reach (logged in as your X account):
+#    2 queries a day in turn, and a pause of days when X blocks it.
 #    Claude then reads those tweets and picks the founder hiring posts. It gets no tools.
 # 2. tools/merge-x-posts.js checks every field and adds new posts to data/x-posts.json.
 # 3. Tests run; if they pass, only data/x-posts.json is committed and pushed, which
@@ -42,7 +43,14 @@ try {
   $Tweets = Join-Path $Work "tweets-$Stamp.json"
   Write-Log "Searching X with agent-reach"
   node tools/search-x-posts.js 2>>$Log | Out-File -FilePath $Tweets -Encoding utf8
-  if ($LASTEXITCODE -ne 0) { throw "X search failed (see log)" }
+  $searchExit = $LASTEXITCODE
+  # agent-reach leaves its headless Chrome (its own profile, not your browser) running, which
+  # keeps the CPU busy and the laptop hot. Close only the Chrome that uses that profile.
+  $profile = Join-Path $env:USERPROFILE ".agent-reach\browser\profile"
+  Get-CimInstance Win32_Process -Filter "Name = 'chrome.exe'" |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($profile) } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  if ($searchExit -ne 0) { throw "X search failed (see log)" }
   $found = @(Get-Content $Tweets -Raw | ConvertFrom-Json)
   if ($found.Count -eq 0) { Write-Log "No new tweets found. Done."; exit 0 }
   Write-Log "$($found.Count) new tweet(s); asking Claude which are founder hiring posts"
