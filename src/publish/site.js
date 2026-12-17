@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { config } from "../config.js";
 import { CATEGORIES, OTHER, categoryName } from "../normalize.js";
+import { embedPage, founderItems, widgetPageBody, widgetScript } from "./widget.js";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -121,7 +122,7 @@ ${config.analyticsSnippet}
 ${body}
 <footer>
   <span>© ${new Date().getFullYear()} ${esc(config.siteName)} · Jobs are collected from public company careers pages, Hacker News and Remote OK. Always apply on the employer's site.</span>
-  <span><a href="${p}post-a-job/">Advertise</a> · <a href="${p}feed.xml">RSS</a>${config.contactEmail ? ` · <a href="mailto:${esc(config.contactEmail)}">Contact</a>` : ""}</span>
+  <span><a href="${p}post-a-job/">Advertise</a> · <a href="${p}widget/">Free widget</a> · <a href="${p}feed.xml">RSS</a>${config.contactEmail ? ` · <a href="mailto:${esc(config.contactEmail)}">Contact</a>` : ""}</span>
 </footer>
 </div>
 </body>
@@ -171,7 +172,7 @@ function disambiguateSlugs(rawJobs) {
 export function buildSite(rawJobs) {
   const jobs = disambiguateSlugs(rawJobs);
   // Clean old generated pages (only the folders this generator owns).
-  for (const d of ["companies", "categories", "remote", "india", "non-tech", "post-a-job"]) {
+  for (const d of ["companies", "categories", "remote", "india", "non-tech", "post-a-job", "widget"]) {
     fs.rmSync(path.join(config.siteDir, d), { recursive: true, force: true });
   }
 
@@ -300,6 +301,18 @@ ${postJobBox("../")}`;
     depth: 1, canonical: "post-a-job/", body: postJobPage(jobs.length, companies.length),
   }));
   pages.push("post-a-job/");
+
+  // ---------- Founders hiring now widget ----------
+  const founders = founderItems(jobs);
+  write("widget", "founders.json", JSON.stringify({ updated: new Date().toISOString(), board: config.siteUrl, items: founders }));
+  write("", "widget.js", widgetScript());
+  write("widget", "embed.html", embedPage());
+  write("widget", "index.html", layout({
+    title: "Free widget: Founders hiring now",
+    description: "Show the latest founders hiring on X on your own site with one line of code. Free, updates daily.",
+    depth: 1, canonical: "widget/", body: widgetPageBody(esc, founders.length),
+  }));
+  pages.push("widget/");
 
   // ---------- Data, feed, sitemap ----------
   const slim = jobs.map(({ summary, tags, expires_at, source_url, contact_email, contact_handle, ...j }) => j);
